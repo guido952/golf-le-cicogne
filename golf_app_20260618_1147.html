@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Golf App</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0e8;min-height:100vh}
+.nav{display:flex;background:#2C3E50;position:sticky;top:0;z-index:100}
+.nav-btn{flex:1;padding:10px 2px;font-size:11px;font-weight:600;color:#aaa;background:none;border:none;cursor:pointer;border-bottom:3px solid transparent;line-height:1.2}
+.nav-btn.active{color:#fff;border-bottom:3px solid #3498db}
+.page{display:none;padding:12px}
+.page.active{display:block}
+.card{background:#fff;border:0.5px solid #ccc;border-radius:12px;padding:12px;margin-bottom:10px}
+.card-title{font-size:11px;font-weight:600;color:#888;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+label{font-size:11px;color:#666;display:block;margin-bottom:3px}
+input,select{width:100%;font-size:13px;padding:6px 8px;border-radius:8px;border:0.5px solid #ccc;background:#f5f5f0;color:#1a1a18}
+.gioc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gioc-card{background:#f5f5f0;border-radius:8px;padding:8px;border:0.5px solid #ddd}
+.gioc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.gioc-num{font-size:10px;font-weight:600;color:#888}
+.gioc-check{display:flex;align-items:center;gap:4px;font-size:11px;color:#666}
+.gioc-check input{width:auto}
+.gioc-hg{font-size:10px;color:#666;margin-top:5px;padding:4px 6px;background:#e8e8e0;border-radius:5px}
+.gioc-hg strong{color:#185FA5}
+.btn-primary{width:100%;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:10px;background:#2C3E50;color:#fff;cursor:pointer;margin-top:4px}
+.btn-primary:active{background:#1a252f}
+.btn-sec{width:100%;padding:9px;font-size:12px;border:0.5px solid #ccc;border-radius:10px;background:#fff;color:#555;cursor:pointer;margin-top:6px}
+.btn-success{width:100%;padding:10px;font-size:13px;font-weight:600;border:none;border-radius:10px;background:#27AE60;color:#fff;cursor:pointer;margin-top:6px}
+.btn-danger{width:100%;padding:10px;font-size:13px;font-weight:600;border:none;border-radius:10px;background:#E74C3C;color:#fff;cursor:pointer;margin-top:6px}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.autosave-bar{font-size:10px;color:#27AE60;text-align:center;padding:4px;background:#eafaf1;border-radius:6px;margin-bottom:8px}
+.autosave-bar.warn{color:#E67E22;background:#fef9e7}
+.metrics{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.met{background:#f0f0e8;border-radius:8px;padding:7px 4px;text-align:center;flex:1;min-width:55px}
+.met-val{font-size:16px;font-weight:600;color:#1a1a18}
+.met-val.blu{color:#185FA5}
+.met-val.grn{color:#27500A}
+.met-val.grey{color:#888;font-size:13px}
+.met-lbl{font-size:9px;color:#666;margin-top:1px}
+.gara-hdr{background:#e8e8e0;border:0.5px solid #ccc;border-radius:12px 12px 0 0;padding:8px 12px;border-bottom:1px solid #b4b2a9}
+.gara-campo{font-size:13px;font-weight:600;color:#1a1a18}
+.gara-sub{font-size:10px;color:#666;margin-top:2px}
+.tbl-wrap{overflow-x:auto;border:0.5px solid #ccc;border-top:none;border-radius:0 0 12px 12px;background:#fff;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{background:#c8cdd4}
+th{font-size:9px;font-weight:600;color:#2C2C2A;text-align:center;padding:5px 1px;border-bottom:1px solid #9aa0a8;border-right:0.5px solid #9aa0a8;white-space:nowrap}
+th:last-child{border-right:none}
+th.th-ast{background:#f0ead8;color:#7a6020;font-size:9px}
+th.th-col{background:#1F3864;color:#fff;font-size:8px}
+th.th-pts{background:#1F3864;color:#fff;font-size:8px}
+td{text-align:center;padding:3px 1px;border-bottom:0.5px solid #ddd;border-right:0.5px solid #ddd;font-size:11px;color:#1a1a18}
+td:last-child{border-right:none}
+td.buca{font-size:9px;color:#888}
+td.par{font-weight:600;font-size:12px;background:#ddeeff;color:#0C447C}
+td.hcpb{background:#e0e0d8;color:#666;font-size:9px}
+td.ast{background:#f5f0e0;color:#7a6020;font-size:11px;letter-spacing:3px;font-weight:600}
+tr.sing td{background:#eef4fb}
+tr.sing td.par{background:#cce0f5}
+tr.sing td.hcpb{background:#d4d4cc}
+tr.sing td.ast{background:#ede5c8}
+td.ctd{padding:1px 2px}
+.cw{display:flex;align-items:center;gap:2px}
+input.ci{flex:1;min-width:0;font-size:14px;padding:2px 1px;text-align:center;border:0.5px solid #ddd;border-radius:4px;background:#f8f8f8;color:#1a1a18;font-weight:600;-webkit-appearance:none}
+input.ci:focus{outline:none;background:#fff;border-color:#185FA5}
+input.ci.has{color:#185FA5;background:#f0f6ff;border-color:#b0cef0}
+input.ci.xm{color:#c0392b;background:#fff5f5;border-color:#f0b0b0}
+button.xb{font-size:10px;font-weight:700;color:#c0392b;background:#fff;border:0.5px solid #e0a0a0;border-radius:4px;padding:3px 4px;cursor:pointer;flex-shrink:0}
+button.xb.on{background:#c0392b;color:#fff;border-color:#c0392b}
+td.pt{font-size:13px;font-weight:700;text-align:center}
+td.pt.p0{color:#ccc}
+td.pt.p1{background:#FAEEDA;color:#633806}
+td.pt.p2{background:#E6F1FB;color:#0C447C}
+td.pt.p3{background:#EAF3DE;color:#27500A}
+td.pt.p4{background:#3B6D11;color:#fff}
+td.pt.p5{background:#185FA5;color:#fff}
+td.pt.px{background:#fff5f5;color:#c0392b;font-style:italic;font-size:10px}
+tr.tot td{font-weight:600;background:#e0e0d8;font-size:10px;color:#2C2C2A;border-top:1px solid #9aa0a8;padding:3px 1px}
+tr.gtot td{font-weight:600;background:#c0c0b8;font-size:12px;color:#1a1a18;border-top:1px solid #888;padding:4px 1px}
+/* SCORECARD */
+.sc-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.sc-tab{padding:7px 14px;font-size:12px;font-weight:600;border:0.5px solid #ccc;border-radius:20px;background:#fff;color:#666;cursor:pointer;white-space:nowrap}
+.sc-tab.active{background:#2C3E50;color:#fff;border-color:#2C3E50}
+.sc-pg{display:none}
+.sc-pg.active{display:block}
+.sc-hdr{background:#e8e8e0;border:0.5px solid #ccc;border-radius:12px 12px 0 0;padding:8px 12px;border-bottom:1px solid #b4b2a9}
+.sc-nome{font-size:14px;font-weight:600;color:#1a1a18}
+.sc-sub{font-size:11px;color:#666;margin-top:2px}
+.sc-info{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+.sc-info span{font-size:10px;color:#666}
+.sc-info strong{color:#1a1a18}
+.two-col{display:grid;grid-template-columns:1fr 1fr;border:0.5px solid #ccc;border-radius:0 0 12px 12px;overflow:hidden;margin-bottom:10px}
+.half{background:#fff}
+.half+.half{border-left:1px solid #b4b2a9}
+/* STORICO */
+.storico-item{background:#fff;border:0.5px solid #ccc;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.storico-item:active{background:#f5f5f0}
+.storico-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.storico-data{font-size:12px;font-weight:600;color:#1a1a18}
+.storico-campo{font-size:11px;color:#666;margin-bottom:6px}
+.storico-gioc{display:flex;gap:8px;flex-wrap:wrap}
+.storico-score{font-size:11px;background:#f0f0e8;padding:3px 8px;border-radius:6px}
+.storico-score strong{color:#185FA5}
+.storico-del{font-size:11px;color:#E74C3C;border:0.5px solid #E74C3C;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer}
+.empty-state{text-align:center;color:#888;padding:32px 16px}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.empty-title{font-size:14px;font-weight:600;margin-bottom:6px;color:#555}
+.empty-sub{font-size:12px;margin-bottom:16px}
+.badge-gara{display:inline-block;font-size:10px;background:#e8f4fd;color:#185FA5;border-radius:4px;padding:2px 6px;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="nav-btn" id="nb-gara" onclick="showPage('gara')">⛳<br>Gara</button>
+  <button class="nav-btn" id="nb-scorecard" onclick="showPage('scorecard')">📋<br>Scorecard</button>
+  <button class="nav-btn active" id="nb-setup" onclick="showPage('setup')">⚙️<br>Setup</button>
+  <button class="nav-btn" id="nb-storico" onclick="showPage('storico');buildStorico()">📊<br>Storico</button>
+</div>
+
+<!-- SETUP -->
+<div class="page active" id="page-setup">
+  <div class="card">
+    <div class="card-title">Campo e Gara</div>
+    <div class="row2">
+      <div><label>Campo</label>
+        <select id="sel-campo" onchange="onCampoChange()">
+          <option value="cicogne">Le Cicogne</option>
+          <option value="lefonti">Le Fonti</option>
+          <option value="cerviaGB" selected>Cervia — GialloBlu</option>
+        </select>
+      </div>
+      <div><label>Data gara</label><input type="date" id="data-gara"/></div>
+    </div>
+    <div class="row3">
+      <div><label>SR</label><input type="number" id="sr" placeholder="es. 125"/></div>
+      <div><label>CR</label><input type="number" id="cr" step="0.01" placeholder="es. 71.4"/></div>
+      <div><label>Competizione</label><input type="text" id="gara-nome" placeholder="Gara sociale"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Giocatori (1–4)</div>
+    <div class="gioc-grid" id="gioc-grid"></div>
+  </div>
+  <button class="btn-primary" onclick="avviaGara()">▶ Avvia gara</button>
+</div>
+
+<!-- GARA -->
+<div class="page" id="page-gara">
+  <div id="gara-wrap">
+    <div class="empty-state">
+      <div class="empty-icon">⛳</div>
+      <div class="empty-title">Nessuna gara attiva</div>
+      <div class="empty-sub">Vai su Setup per configurare la gara</div>
+      <button class="btn-primary" onclick="showPage('setup')">Vai a Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCORECARD -->
+<div class="page" id="page-scorecard">
+  <div id="sc-wrap">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">Nessuna gara attiva</div>
+      <div class="empty-sub">Avvia una gara per vedere le scorecard</div>
+    </div>
+  </div>
+</div>
+
+<!-- STORICO -->
+<div class="page" id="page-storico">
+  <div id="storico-wrap"></div>
+</div>
+
+<script>
+// ===== CAMPI =====
+var CAMPI={
+  cicogne:{nome:'Le Cicogne',par:70,cr:null,sr:null,buche:[
+    {n:1,par:4,hcp:3},{n:2,par:5,hcp:9},{n:3,par:4,hcp:1},
+    {n:4,par:3,hcp:13},{n:5,par:4,hcp:11},{n:6,par:4,hcp:15},
+    {n:7,par:4,hcp:7},{n:8,par:4,hcp:5},{n:9,par:3,hcp:17},
+    {n:10,par:4,hcp:4},{n:11,par:5,hcp:10},{n:12,par:4,hcp:2},
+    {n:13,par:3,hcp:14},{n:14,par:4,hcp:12},{n:15,par:4,hcp:16},
+    {n:16,par:4,hcp:8},{n:17,par:4,hcp:6},{n:18,par:3,hcp:18}
+  ]},
+  lefonti:{nome:'Circolo Le Fonti',par:72,cr:71.4,sr:125,buche:[
+    {n:1,par:4,hcp:13},{n:2,par:3,hcp:7},{n:3,par:4,hcp:3},
+    {n:4,par:5,hcp:9},{n:5,par:4,hcp:1},{n:6,par:4,hcp:15},
+    {n:7,par:5,hcp:17},{n:8,par:4,hcp:11},{n:9,par:3,hcp:5},
+    {n:10,par:5,hcp:12},{n:11,par:4,hcp:2},{n:12,par:3,hcp:10},
+    {n:13,par:4,hcp:14},{n:14,par:5,hcp:18},{n:15,par:4,hcp:16},
+    {n:16,par:4,hcp:4},{n:17,par:3,hcp:6},{n:18,par:4,hcp:8}
+  ]},
+  cerviaGB:{nome:'Adriatic Golf Cervia — GialloBlu',par:71,cr:70.7,sr:127,buche:[
+    {n:1,par:4,hcp:6},{n:2,par:4,hcp:8},{n:3,par:4,hcp:14},
+    {n:4,par:4,hcp:2},{n:5,par:3,hcp:16},{n:6,par:4,hcp:18},
+    {n:7,par:3,hcp:10},{n:8,par:4,hcp:12},{n:9,par:4,hcp:4},
+    {n:10,par:4,hcp:13},{n:11,par:4,hcp:15},{n:12,par:5,hcp:7},
+    {n:13,par:3,hcp:9},{n:14,par:5,hcp:5},{n:15,par:3,hcp:1},
+    {n:16,par:4,hcp:11},{n:17,par:3,hcp:3},{n:18,par:4,hcp:17}
+  ]}
+};
+
+// ===== STATO =====
+var GIOCATORI=[
+  {nome:'Guido',  hcpG:33,attivo:true, club:'Le Cicogne'},
+  {nome:'Daniela',hcpG:17,attivo:true, club:'Le Cicogne'},
+  {nome:'',       hcpG:18,attivo:false,club:''},
+  {nome:'',       hcpG:18,attivo:false,club:''}
+];
+var campoKey='cerviaGB';
+var garaAttiva=false;
+var colpi=[{},{},{},{}];
+var xBuca=[{},{},{},{}];
+var attiviGara=[];
+var LS_GARA='golf_gara_attiva';
+var LS_STORICO='golf_storico';
+
+// ===== NAV =====
+function showPage(p){
+  ['gara','scorecard','setup','storico'].forEach(function(n){
+    document.getElementById('page-'+n).classList.remove('active');
+    document.getElementById('nb-'+n).classList.remove('active');
+  });
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nb-'+p).classList.add('active');
+}
+
+// ===== CALCOLI =====
+function getExtra(hcpBuca,hg){
+  return Math.floor(hg/18)+(hcpBuca<=(hg%18)?1:0);
+}
+function getPts(c,par,extra,isX){
+  if(isX)return 0;
+  if(!c||c<=0)return null;
+  return Math.max(0,(par-(c-extra))+2);
+}
+function getPtsLordo(c,par,isX){
+  if(isX||!c||c<=0)return 0;
+  return Math.max(0,(par-c)+2);
+}
+function astStr(extra){
+  var s=[];for(var i=0;i<extra;i++)s.push('*');return s.join(' ');
+}
+
+// ===== SETUP =====
+function buildGiocatori(){
+  var grid=document.getElementById('gioc-grid');
+  grid.innerHTML='';
+  GIOCATORI.forEach(function(g,i){
+    var div=document.createElement('div');
+    div.className='gioc-card';
+    div.innerHTML=
+      '<div class="gioc-top">'+
+        '<span class="gioc-num">Giocatore '+(i+1)+'</span>'+
+        '<label class="gioc-check"><input type="checkbox" '+(g.attivo?'checked':'')+' onchange="GIOCATORI['+i+'].attivo=this.checked"> Attivo</label>'+
+      '</div>'+
+      '<div style="margin-bottom:5px"><label>Nome</label>'+
+        '<input type="text" value="'+g.nome+'" placeholder="Nome" oninput="GIOCATORI['+i+'].nome=this.value"/></div>'+
+      '<div class="row2">'+
+        '<div><label>HCP gioco</label>'+
+          '<input type="number" value="'+g.hcpG+'" step="1" min="0" max="54" oninput="GIOCATORI['+i+'].hcpG=parseInt(this.value)||0;aggiornaHgLabel('+i+')"/></div>'+
+        '<div><label>Club</label>'+
+          '<input type="text" value="'+g.club+'" placeholder="Club" oninput="GIOCATORI['+i+'].club=this.value"/></div>'+
+      '</div>'+
+      '<div class="gioc-hg" id="hgl-'+i+'">'+hgLabel(g.hcpG)+'</div>';
+    grid.appendChild(div);
+  });
+}
+function hgLabel(hg){
+  var resto=hg%18,base=Math.floor(hg/18);
+  return 'HCP gioco: <strong>'+hg+'</strong> — '+(resto>0?(base>0?base+'+1 su HCP 1–'+resto:'1 colpo su HCP 1–'+resto):(base+' colpi su tutte'));
+}
+function aggiornaHgLabel(i){var el=document.getElementById('hgl-'+i);if(el)el.innerHTML=hgLabel(GIOCATORI[i].hcpG);}
+function aggiornaHgLabels(){GIOCATORI.forEach(function(g,i){aggiornaHgLabel(i);});}
+function onCampoChange(){
+  campoKey=document.getElementById('sel-campo').value;
+  var c=CAMPI[campoKey];
+  document.getElementById('sr').value=c.sr||'';
+  document.getElementById('cr').value=c.cr||'';
+  aggiornaHgLabels();
+}
+
+// ===== LOCALSTORAGE =====
+function salvaStatoGara(){
+  if(!garaAttiva)return;
+  var stato={
+    campoKey:campoKey,
+    data:document.getElementById('data-gara').value,
+    sr:document.getElementById('sr').value,
+    cr:document.getElementById('cr').value,
+    garaNome:document.getElementById('gara-nome').value,
+    attiviGara:attiviGara,
+    colpi:colpi,
+    xBuca:xBuca,
+    ts:Date.now()
+  };
+  try{localStorage.setItem(LS_GARA,JSON.stringify(stato));}catch(e){}
+  aggiornaAutosaveBar();
+}
+
+function caricaStatoGara(){
+  try{
+    var raw=localStorage.getItem(LS_GARA);
+    if(!raw)return false;
+    var stato=JSON.parse(raw);
+    if(!stato||!stato.attiviGara||!stato.attiviGara.length)return false;
+    // Ripristina
+    campoKey=stato.campoKey||'cicogne';
+    document.getElementById('sel-campo').value=campoKey;
+    if(stato.data)document.getElementById('data-gara').value=stato.data;
+    if(stato.sr)document.getElementById('sr').value=stato.sr;
+    if(stato.cr)document.getElementById('cr').value=stato.cr;
+    if(stato.garaNome)document.getElementById('gara-nome').value=stato.garaNome;
+    attiviGara=stato.attiviGara;
+    colpi=stato.colpi||[{},{},{},{}];
+    xBuca=stato.xBuca||[{},{},{},{}];
+    garaAttiva=true;
+    buildGara();
+    buildScorecard();
+    return true;
+  }catch(e){return false;}
+}
+
+function aggiornaAutosaveBar(){
+  var el=document.getElementById('autosave-bar');
+  if(!el)return;
+  var d=new Date();
+  el.textContent='💾 Salvato automaticamente alle '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+  el.className='autosave-bar';
+}
+
+function getStorico(){
+  try{return JSON.parse(localStorage.getItem(LS_STORICO)||'[]');}catch(e){return [];}
+}
+function setStorico(arr){
+  try{localStorage.setItem(LS_STORICO,JSON.stringify(arr));}catch(e){}
+}
+
+// ===== AVVIA GARA =====
+function avviaGara(){
+  attiviGara=GIOCATORI.filter(function(g){return g.attivo&&g.nome.trim();});
+  if(!attiviGara.length){alert('Aggiungi almeno un giocatore!');return;}
+  colpi=[{},{},{},{}];xBuca=[{},{},{},{}];
+  garaAttiva=true;
+  buildGara();buildScorecard();
+  salvaStatoGara();
+  showPage('gara');
+}
+
+// ===== SALVA IN STORICO =====
+function salvaInStorico(){
+  if(!garaAttiva){alert('Nessuna gara attiva!');return;}
+  var campo=CAMPI[campoKey];
+  var data=document.getElementById('data-gara').value||new Date().toISOString().split('T')[0];
+  var risultati=[];
+  attiviGara.forEach(function(g,gi){
+    var out=0,ins=0,lordi=0,cnt=0,nX=0,stabLordo=0;
+    campo.buche.forEach(function(b){
+      var extra=getExtra(b.hcp,g.hcpG);
+      var c=colpi[gi][b.n]||0;
+      var isX=xBuca[gi][b.n]||false;
+      var pts=getPts(c,b.par,extra,isX)||0;
+      if(b.n<=9)out+=pts;else ins+=pts;
+      if(c>0&&!isX){lordi+=c;cnt++;}
+      if(isX)nX++;
+      stabLordo+=getPtsLordo(c,b.par,isX);
+    });
+    risultati.push({
+      nome:g.nome,club:g.club||'',hcpG:g.hcpG,
+      out:out,ins:ins,tot:out+ins,
+      stabLordo:stabLordo,lordi:cnt>0?lordi:'',nX:nX
+    });
+  });
+  var gara={
+    id:Date.now(),
+    data:data,
+    campo:campo.nome,
+    campoKey:campoKey,
+    sr:document.getElementById('sr').value||'',
+    cr:document.getElementById('cr').value||'',
+    par:campo.par,
+    garaNome:document.getElementById('gara-nome').value||'',
+    risultati:risultati
+  };
+  var storico=getStorico();
+  storico.unshift(gara);
+  setStorico(storico);
+  // Cancella gara attiva dal localStorage
+  try{localStorage.removeItem(LS_GARA);}catch(e){}
+  garaAttiva=false;
+  colpi=[{},{},{},{}];xBuca=[{},{},{},{}];
+  attiviGara=[];
+  document.getElementById('gara-wrap').innerHTML='<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Gara salvata!</div><div class="empty-sub">Trovi i risultati nella sezione Storico</div><button class="btn-primary" onclick="showPage(\'storico\');buildStorico()">Vai allo Storico</button></div>';
+  document.getElementById('sc-wrap').innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Nessuna gara attiva</div></div>';
+  alert('Gara salvata nello storico!');
+}
+
+function resetGara(){
+  if(!confirm('Sei sicuro di voler cancellare tutti i colpi inseriti?'))return;
+  colpi=[{},{},{},{}];xBuca=[{},{},{},{}];
+  try{localStorage.removeItem(LS_GARA);}catch(e){}
+  garaAttiva=false;attiviGara=[];
+  document.getElementById('gara-wrap').innerHTML='<div class="empty-state"><div class="empty-icon">⛳</div><div class="empty-title">Gara azzerata</div><div class="empty-sub">Vai su Setup per una nuova gara</div><button class="btn-primary" onclick="showPage(\'setup\')">Vai a Setup</button></div>';
+  document.getElementById('sc-wrap').innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Nessuna gara attiva</div></div>';
+}
+
+// ===== PAGINA GARA =====
+function buildGara(){
+  var campo=CAMPI[campoKey];
+  var data=document.getElementById('data-gara').value;
+  var sr=document.getElementById('sr').value;
+  var cr=document.getElementById('cr').value;
+  var gn=document.getElementById('gara-nome').value||'';
+  var dataFmt=data?new Date(data+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+  var sub=[dataFmt];
+  if(sr)sub.push('SR '+sr);if(cr)sub.push('CR '+cr);
+  sub.push('PAR '+campo.par);if(gn)sub.push(gn);
+
+  var html='<div id="autosave-bar" class="autosave-bar warn">⏳ Gara in corso — i dati vengono salvati automaticamente</div>';
+  html+='<div class="gara-hdr"><div class="gara-campo">'+campo.nome+'</div><div class="gara-sub">'+sub.join(' · ')+'</div></div>';
+
+  html+='<div class="metrics">';
+  attiviGara.forEach(function(g,gi){
+    html+='<div class="met"><div class="met-val '+(gi===0?'blu':'grn')+'" id="mg-'+gi+'">0</div><div class="met-lbl">'+g.nome.split(' ')[0]+' netto</div></div>';
+    html+='<div class="met"><div class="met-val grey" id="mgl-'+gi+'">0</div><div class="met-lbl">'+g.nome.split(' ')[0]+' lordo</div></div>';
+  });
+  html+='</div>';
+
+  html+='<div class="tbl-wrap"><table><thead><tr>'+
+    '<th style="width:16px">B</th><th style="width:18px">PAR</th><th style="width:18px">HCP</th>';
+  attiviGara.forEach(function(g){
+    html+='<th class="th-ast" style="width:22px">*</th>'+
+          '<th class="th-col" style="width:36px">'+g.nome.split(' ')[0].substring(0,5)+'<br><span style="font-weight:400;font-size:7px">HCP '+g.hcpG+'</span></th>'+
+          '<th class="th-pts" style="width:22px">Pts</th>';
+  });
+  html+='</tr></thead><tbody id="tbody-gara"></tbody></table></div>';
+
+  html+='<div class="btn-row">'+
+    '<button class="btn-success" onclick="salvaInStorico()">💾 Salva gara</button>'+
+    '<button class="btn-danger" onclick="resetGara()">🗑 Reset</button>'+
+  '</div>';
+  html+='<button class="btn-sec" onclick="esporta()">↓ Esporta CSV</button>';
+
+  document.getElementById('gara-wrap').innerHTML=html;
+  buildRighe();
+}
+
+function buildRighe(){
+  var campo=CAMPI[campoKey];
+  var tbody=document.getElementById('tbody-gara');
+  tbody.innerHTML='';
+  [0,9].forEach(function(from){
+    var label=from===0?'OUT':'IN';
+    campo.buche.slice(from,from+9).forEach(function(b){
+      var tr=document.createElement('tr');
+      var anySing=attiviGara.some(function(g){return getExtra(b.hcp,g.hcpG)===1;});
+      if(anySing)tr.className='sing';
+      var html='<td class="buca">'+b.n+'</td><td class="par">'+b.par+'</td><td class="hcpb">'+b.hcp+'</td>';
+      attiviGara.forEach(function(g,gi){
+        var extra=getExtra(b.hcp,g.hcpG);
+        var c=colpi[gi][b.n]||0;
+        var isX=xBuca[gi][b.n]||false;
+        var pts=getPts(c,b.par,extra,isX);
+        var ptsTxt=isX?'X':(pts===null?'-':String(pts));
+        var ptsCls=isX?'px':(pts===null?'p0':'p'+Math.min(pts,5));
+        html+=
+          '<td class="ast">'+astStr(extra)+'</td>'+
+          '<td class="ctd"><div class="cw">'+
+            '<input class="ci'+(c>0?' has':'')+(isX?' xm':'')+'" type="number" id="gc-'+gi+'-'+b.n+'" min="1" max="20" placeholder="-" value="'+(c||'')+'" oninput="setC('+gi+','+b.n+',this.value)">'+
+            '<button class="xb'+(isX?' on':'')+'" id="xb-'+gi+'-'+b.n+'" onclick="togX('+gi+','+b.n+')">X</button>'+
+          '</div></td>'+
+          '<td class="pt '+ptsCls+'" id="gp-'+gi+'-'+b.n+'">'+ptsTxt+'</td>';
+      });
+      tr.innerHTML=html;tbody.appendChild(tr);
+    });
+    var trT=document.createElement('tr');trT.className='tot';
+    var th='<td colspan="3" style="text-align:left;padding-left:5px">'+label+'</td>';
+    attiviGara.forEach(function(g,gi){th+='<td></td><td id="gt-'+label+'-'+gi+'">0</td><td id="gt-'+label+'p-'+gi+'">0</td>';});
+    trT.innerHTML=th;tbody.appendChild(trT);
+  });
+  var trG=document.createElement('tr');trG.className='gtot';
+  var tg='<td colspan="3" style="text-align:left;padding-left:5px">Totale</td>';
+  attiviGara.forEach(function(g,gi){tg+='<td></td><td id="gt-TOT-'+gi+'">0</td><td id="gt-TOTp-'+gi+'">0</td>';});
+  trG.innerHTML=tg;tbody.appendChild(trG);
+  ricalcolaGara();
+}
+
+function setC(gi,n,val){
+  var v=parseInt(val);
+  colpi[gi][n]=(!isNaN(v)&&v>0)?v:0;
+  if(colpi[gi][n]>0)xBuca[gi][n]=false;
+  var inp=document.getElementById('gc-'+gi+'-'+n);
+  var xb=document.getElementById('xb-'+gi+'-'+n);
+  if(inp){inp.className='ci'+(colpi[gi][n]>0?' has':'');inp.placeholder='-';}
+  if(xb)xb.className='xb';
+  ricalcolaGara();aggSc(gi);salvaStatoGara();
+}
+function togX(gi,n){
+  xBuca[gi][n]=!xBuca[gi][n];colpi[gi][n]=0;
+  var inp=document.getElementById('gc-'+gi+'-'+n);
+  var xb=document.getElementById('xb-'+gi+'-'+n);
+  if(inp){inp.value='';inp.placeholder=xBuca[gi][n]?'X':'-';inp.className='ci'+(xBuca[gi][n]?' xm':'');}
+  if(xb)xb.className='xb'+(xBuca[gi][n]?' on':'');
+  ricalcolaGara();aggSc(gi);salvaStatoGara();
+}
+
+function ricalcolaGara(){
+  var campo=CAMPI[campoKey];
+  attiviGara.forEach(function(g,gi){
+    var out=0,ins=0,lordo=0;
+    campo.buche.forEach(function(b){
+      var extra=getExtra(b.hcp,g.hcpG);
+      var c=colpi[gi][b.n]||0;
+      var isX=xBuca[gi][b.n]||false;
+      var pts=getPts(c,b.par,extra,isX);
+      var pv=pts===null?0:pts;
+      if(b.n<=9)out+=pv;else ins+=pv;
+      lordo+=getPtsLordo(c,b.par,isX);
+      var el=document.getElementById('gp-'+gi+'-'+b.n);
+      if(el){el.textContent=isX?'X':(pts===null?'-':String(pv));el.className='pt '+(isX?'px':(pts===null?'p0':'p'+Math.min(pv,5)));}
+    });
+    var s=function(id,v){var e=document.getElementById(id);if(e)e.textContent=String(v);};
+    s('gt-OUT-'+gi,out);s('gt-IN-'+gi,ins);s('gt-TOT-'+gi,out+ins);
+    s('gt-OUTp-'+gi,out);s('gt-INp-'+gi,ins);s('gt-TOTp-'+gi,out+ins);
+    s('mg-'+gi,out+ins);s('mgl-'+gi,lordo);
+  });
+}
+
+// ===== SCORECARD =====
+function buildScorecard(){
+  var html='<div class="sc-tabs">';
+  attiviGara.forEach(function(g,gi){html+='<button class="sc-tab'+(gi===0?' active':'')+'" onclick="showSc('+gi+')">'+g.nome.split(' ')[0]+'</button>';});
+  html+='</div>';
+  attiviGara.forEach(function(g,gi){html+='<div class="sc-pg'+(gi===0?' active':'')+'" id="sc-'+gi+'">'+buildScHtml(g,gi)+'</div>';});
+  document.getElementById('sc-wrap').innerHTML=html;
+  attiviGara.forEach(function(g,gi){aggSc(gi);});
+}
+function buildScHtml(g,gi){
+  var campo=CAMPI[campoKey];
+  var data=document.getElementById('data-gara').value;
+  var dataFmt=data?new Date(data+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'';
+  var resto=g.hcpG%18;
+  var html='<div class="sc-hdr"><div class="sc-nome">'+g.nome+'</div><div class="sc-sub">'+campo.nome+(g.club?' · '+g.club:'')+'</div>'+
+    '<div class="sc-info"><span>'+dataFmt+'</span><span>HCP gioco <strong>'+g.hcpG+'</strong></span>'+(resto>0?'<span>2 colpi HCP <strong>1–'+resto+'</strong></span>':'')+'</div></div>';
+  html+='<div class="metrics">'+
+    '<div class="met"><div class="met-val" id="sm-out-'+gi+'">0</div><div class="met-lbl">OUT</div></div>'+
+    '<div class="met"><div class="met-val" id="sm-in-'+gi+'">0</div><div class="met-lbl">IN</div></div>'+
+    '<div class="met"><div class="met-val blu" id="sm-tot-'+gi+'">0</div><div class="met-lbl">Totale</div></div>'+
+    '<div class="met"><div class="met-val grey" id="sm-lordo-'+gi+'">0</div><div class="met-lbl">S.Lordo</div></div>'+
+    '<div class="met"><div class="met-val" id="sm-colpi-'+gi+'">–</div><div class="met-lbl">Lordo colpi</div></div>'+
+    '</div>';
+  html+='<div class="two-col">'+
+    '<div class="half"><table><colgroup><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:26%"><col style="width:23%"></colgroup>'+
+    '<thead><tr><th>B</th><th>PAR</th><th>HCP</th><th style="background:#f0ead8;color:#7a6020">*</th><th>Colpi</th><th>Pts</th></tr></thead>'+
+    '<tbody id="sb-out-'+gi+'"></tbody></table></div>'+
+    '<div class="half"><table><colgroup><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:26%"><col style="width:23%"></colgroup>'+
+    '<thead><tr><th>B</th><th>PAR</th><th>HCP</th><th style="background:#f0ead8;color:#7a6020">*</th><th>Colpi</th><th>Pts</th></tr></thead>'+
+    '<tbody id="sb-in-'+gi+'"></tbody></table></div></div>';
+  return html;
+}
+function aggSc(gi){
+  if(!garaAttiva)return;
+  var g=attiviGara[gi];var campo=CAMPI[campoKey];
+  var out=0,ins=0,lordi=0,cnt=0,stabLordo=0;
+  ['out','in'].forEach(function(half){
+    var from=half==='out'?0:9;var tb=document.getElementById('sb-'+half+'-'+gi);
+    if(!tb)return;tb.innerHTML='';var label=half==='out'?'OUT':'IN';
+    campo.buche.slice(from,from+9).forEach(function(b){
+      var extra=getExtra(b.hcp,g.hcpG);var c=colpi[gi][b.n]||0;var isX=xBuca[gi][b.n]||false;
+      var pts=getPts(c,b.par,extra,isX);var pv=pts===null?0:pts;
+      if(b.n<=9)out+=pv;else ins+=pv;
+      if(c>0&&!isX){lordi+=c;cnt++;}
+      stabLordo+=getPtsLordo(c,b.par,isX);
+      var ptsTxt=isX?'X':(pts===null?'-':String(pv));
+      var ptsCls=isX?'px':(pts===null?'p0':'p'+Math.min(pv,5));
+      var colTxt=isX?'X':(c>0?String(c):'');var colClr=isX?'#c0392b':(c>0?'#185FA5':'#bbb');
+      var tr=document.createElement('tr');if(extra===1)tr.className='sing';
+      tr.innerHTML='<td class="buca">'+b.n+'</td><td class="par">'+b.par+'</td><td class="hcpb">'+b.hcp+'</td>'+
+        '<td class="ast">'+astStr(extra)+'</td>'+
+        '<td style="font-size:13px;font-weight:600;color:'+colClr+'">'+colTxt+'</td>'+
+        '<td class="pt '+ptsCls+'">'+ptsTxt+'</td>';
+      tb.appendChild(tr);
+    });
+    var trT=document.createElement('tr');trT.className=half==='in'?'gtot':'tot';
+    trT.innerHTML='<td colspan="5" style="text-align:left;padding-left:5px">'+label+'</td><td>'+(half==='out'?out:ins)+'</td>';
+    tb.appendChild(trT);
+    if(half==='in'){var trG=document.createElement('tr');trG.className='gtot';
+      trG.innerHTML='<td colspan="5" style="text-align:left;padding-left:5px">Totale</td><td>'+(out+ins)+'</td>';tb.appendChild(trG);}
+  });
+  var s=function(id,v){var e=document.getElementById(id);if(e)e.textContent=String(v);};
+  s('sm-out-'+gi,out);s('sm-in-'+gi,ins);s('sm-tot-'+gi,out+ins);s('sm-lordo-'+gi,stabLordo);
+  var el=document.getElementById('sm-colpi-'+gi);if(el)el.textContent=cnt>0?lordi:'–';
+}
+function showSc(gi){
+  document.querySelectorAll('.sc-tab').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.sc-pg').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.sc-tab')[gi].classList.add('active');
+  document.getElementById('sc-'+gi).classList.add('active');aggSc(gi);
+}
+
+// ===== STORICO =====
+function buildStorico(){
+  var storico=getStorico();
+  var wrap=document.getElementById('storico-wrap');
+  if(!storico.length){
+    wrap.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Nessuna gara salvata</div><div class="empty-sub">Le gare salvate appariranno qui</div></div>';
+    return;
+  }
+  var html='<div class="card"><div class="card-title">'+storico.length+' gare salvate</div>'+
+    '<button class="btn-sec" onclick="esportaTutto()">↓ Esporta tutto in CSV</button>'+
+    '<button class="btn-sec" style="margin-top:4px;color:#E74C3C;border-color:#E74C3C" onclick="cancellaStorico()">🗑 Cancella tutto lo storico</button>'+
+    '</div>';
+  storico.forEach(function(g){
+    var dataFmt=g.data?new Date(g.data+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):g.data;
+    html+='<div class="storico-item">'+
+      '<div class="storico-top">'+
+        '<span class="storico-data">'+dataFmt+(g.garaNome?'<span class="badge-gara">'+g.garaNome+'</span>':'')+'</span>'+
+        '<button class="storico-del" onclick="cancellaGara('+g.id+',event)">✕</button>'+
+      '</div>'+
+      '<div class="storico-campo">'+g.campo+' · PAR '+g.par+(g.sr?' · SR '+g.sr:'')+'</div>'+
+      '<div class="storico-gioc">';
+    g.risultati.forEach(function(r){
+      html+='<span class="storico-score">'+r.nome+': <strong>'+r.tot+'</strong> pts'+(r.nX>0?' ('+r.nX+'X)':'')+'</span>';
+    });
+    html+='</div></div>';
+  });
+  wrap.innerHTML=html;
+}
+
+function cancellaGara(id,evt){
+  evt.stopPropagation();
+  if(!confirm('Cancellare questa gara?'))return;
+  var storico=getStorico().filter(function(g){return g.id!==id;});
+  setStorico(storico);buildStorico();
+}
+function cancellaStorico(){
+  if(!confirm('Cancellare TUTTO lo storico? Questa operazione è irreversibile.'))return;
+  try{localStorage.removeItem(LS_STORICO);}catch(e){}
+  buildStorico();
+}
+
+// ===== ESPORTA =====
+function buildCSVRows(gare){
+  var headers=['Data','Campo','SR','CR','PAR','Competizione','Giocatore','Club','HCP Gioco','OUT','IN','Totale Stableford','Stab. Lordo','Lordo colpi','Buche X'];
+  var rows=[headers];
+  gare.forEach(function(g){
+    g.risultati.forEach(function(r){
+      rows.push([g.data,g.campo,g.sr||'',g.cr||'',g.par,g.garaNome||'',r.nome,r.club,r.hcpG,r.out,r.ins,r.tot,r.stabLordo,r.lordi,r.nX]);
+    });
+  });
+  return '\uFEFF'+rows.map(function(r){return r.map(function(v){var s=String(v);return s.indexOf(';')>=0?'"'+s+'"':s;}).join(';');}).join('\r\n');
+}
+
+function esporta(){
+  if(!garaAttiva){alert('Nessuna gara attiva!');return;}
+  var campo=CAMPI[campoKey];
+  var data=document.getElementById('data-gara').value||new Date().toISOString().split('T')[0];
+  var gara={
+    data:data,campo:campo.nome,campoKey:campoKey,
+    sr:document.getElementById('sr').value||'',
+    cr:document.getElementById('cr').value||'',
+    par:campo.par,garaNome:document.getElementById('gara-nome').value||'',
+    risultati:[]
+  };
+  attiviGara.forEach(function(g,gi){
+    var out=0,ins=0,lordi=0,cnt=0,nX=0,stabLordo=0;
+    campo.buche.forEach(function(b){
+      var extra=getExtra(b.hcp,g.hcpG);var c=colpi[gi][b.n]||0;var isX=xBuca[gi][b.n]||false;
+      var pts=getPts(c,b.par,extra,isX)||0;
+      if(b.n<=9)out+=pts;else ins+=pts;
+      if(c>0&&!isX){lordi+=c;cnt++;}if(isX)nX++;
+      stabLordo+=getPtsLordo(c,b.par,isX);
+    });
+    gara.risultati.push({nome:g.nome,club:g.club||'',hcpG:g.hcpG,out:out,ins:ins,tot:out+ins,stabLordo:stabLordo,lordi:cnt>0?lordi:'',nX:nX});
+  });
+  scaricaCSV(buildCSVRows([gara]),'gara_'+data.replace(/-/g,'')+'_'+campoKey+'.csv');
+}
+
+function esportaTutto(){
+  var storico=getStorico();
+  if(!storico.length){alert('Nessuna gara salvata!');return;}
+  scaricaCSV(buildCSVRows(storico),'golf_storico_'+new Date().toISOString().split('T')[0].replace(/-/g,'')+'.csv');
+}
+
+function scaricaCSV(csv,nome){
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=nome;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+// ===== INIT =====
+document.getElementById('data-gara').value='2026-06-18';document.getElementById('sr').value='127';document.getElementById('cr').value='70.7';
+buildGiocatori();
+// Controlla se c'è una gara in corso salvata
+if(caricaStatoGara()){
+  showPage('gara');
+} else {
+  showPage('setup');
+}
+</script>
+</body>
+</html>
